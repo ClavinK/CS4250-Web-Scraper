@@ -1,9 +1,3 @@
-"""Shared text transformation pipeline for documents and queries.
-
-The same transformation must be used when building the inverted index and when
-processing a user's query; otherwise equivalent terms may not match.
-"""
-
 from __future__ import annotations
 
 import re
