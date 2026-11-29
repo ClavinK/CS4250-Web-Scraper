@@ -1,4 +1,3 @@
-"""Search-result presentation helpers required by the project specification."""
 
 from __future__ import annotations
 
