@@ -27,8 +27,21 @@ def main():
     # ---------------------------------------------------------
     # MEMBER 2: Create the documents collection records
     # ---------------------------------------------------------
+    documents = [
+        {
+            "_id": document_id,
+            "url": page["url"],
+            "facultyName": page["facultyName"],
+            "content": page["content"],
+        }
+        for document_id, page in enumerate(scraper.faculty_pages, start=1)
+    ]
 
-
+    client = MongoClient("mongodb://localhost:27017/")
+    db = client["CS4250WebScraper"]
+    db["documents"].delete_many({})
+    if documents:
+        db["documents"].insert_many(documents)
 
     # ---------------------------------------------------------
     # MEMBER 3: Transform the faculty text
