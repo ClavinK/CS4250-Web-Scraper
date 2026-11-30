@@ -8,7 +8,7 @@ try:
     from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 except ImportError:  # Keeps the module usable before optional dependencies install.
     ENGLISH_STOP_WORDS = frozenset(
-        "a an and are as at be by for from has he in is it of on or that the this to was were will with".split()
+        ["a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "he", "in", "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "were", "will", "with"]
     )
 
 

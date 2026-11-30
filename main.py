@@ -1,8 +1,7 @@
 from pymongo import MongoClient
 
-from bm25_ranker import SlideBM25Ranker
+from bm25_ranker import SlideBM25Ranker, run_console_search
 from web_scraper import WebScraper
-
 
 
 def main():
@@ -68,9 +67,7 @@ def main():
     # Run BM25 ranking once 'documents' and 'inverted_index' are populated
     client = MongoClient("mongodb://localhost:27017/")
     db = client["CS4250WebScraper"]
-    ranker = SlideBM25Ranker(documents_collection=db["documents"], index_collection=db["inverted_index"])
-    for rankPos, item in enumerate(ranker.rank("ecology", top_k=5), start=1): print(f"{rankPos}. docId={item['docId']} score={item['score']:.4f}")
-
+    run_console_search(SlideBM25Ranker(documents_collection=db["documents"], index_collection=db["inverted_index"]), page_size=5)
 
 if __name__ == "__main__":
     main()

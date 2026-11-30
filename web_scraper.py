@@ -1,6 +1,5 @@
 from urllib.parse import urljoin
 
-from pymongo import MongoClient
 import requests
 from bs4 import BeautifulSoup
 
@@ -10,7 +9,7 @@ from bs4 import BeautifulSoup
 # db = client["CS4250WebScraper"]
 # documents = db["documents"]
 # inverted_index = db["inverted_index"]
-class WebScraper():
+class WebScraper:
     
     def __init__(self):
         # Biology Track

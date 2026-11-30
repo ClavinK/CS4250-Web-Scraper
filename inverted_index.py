@@ -13,8 +13,10 @@ TODO before final integration:
 
 """
 import re
-from typing import Any, Iterable
 from collections import Counter, defaultdict
+from collections.abc import Iterable
+from typing import Any
+
 
 # Temporary tokenizer for testing
 # This is being used because Member 3's text transformation code is not available yet.

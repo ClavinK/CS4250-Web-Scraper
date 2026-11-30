@@ -4,6 +4,8 @@ from typing import Any
 from pymongo import MongoClient
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
+from result_utils import make_snippet, paginate_results
+
 
 def preprocess(text: str) -> list[str]:
     """Lowercase and split text into tokens, removing English stop words."""
@@ -118,9 +120,33 @@ class SlideBM25Ranker:
         for docId in rankedIds: results.append({"docId": docId, "score": scores[docId], "document": docsBy_id[docId]})
         return results
 
+def run_console_search(ranker: SlideBM25Ranker, page_size: int = 5) -> None:
+    print("\nEnter a search query (or type 'exit' to quit).")
+    while True:
+        query = input("\nSearch> ").strip()
+        if not query: continue
+        if query.lower() in {"exit", "quit"}: break
+
+        results = ranker.rank(query)
+        if not results:
+            print("No matching documents found.")
+            continue
+
+        page = 1
+        while True:
+            pageData = paginate_results(results, page=page, page_size=page_size)
+            print(f"\nQuery: '{query}' | Page {pageData['page']} of {pageData['total_pages']} ({pageData['total_results']} total result(s))")
+            for idx, item in enumerate(pageData["results"], start=(page - 1) * page_size + 1):
+                doc = item.get("document", {})
+                print(f"{idx}. {doc.get("facultyName", "Unknown")} (score: {item['score']:.4f})")
+                print(f"   URL: {doc.get("url", "")}")
+                print(f"   Snippet: {make_snippet(doc.get("content", ""), query)}")
+
+            if not pageData["has_next"]: break
+            if input("Press Enter for next page, or 'n' for a new query: ").strip().lower() == "n": break
+            page += 1
 
 if __name__ == "__main__":
     client = MongoClient("mongodb://localhost:27017/")
     db = client["CS4250WebScraper"]
-    ranker = SlideBM25Ranker(documents_collection=db["documents"], index_collection=db["inverted_index"])
-    for rankPos, item in enumerate(ranker.rank("ecology"), start=1): print(f"{rankPos}. docId={item['docId']} score={item['score']:.4f}")
+    run_console_search(SlideBM25Ranker(documents_collection=db["documents"], index_collection=db["inverted_index"]), page_size=5)
