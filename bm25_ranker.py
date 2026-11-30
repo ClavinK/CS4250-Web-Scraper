@@ -2,14 +2,14 @@ import math
 from typing import Any
 
 from pymongo import MongoClient
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 from result_utils import make_snippet, paginate_results
+from text_processing import preprocess
 
-
-def preprocess(text: str) -> list[str]:
-    """Lowercase and split text into tokens, removing English stop words."""
-    return [t for t in text.lower().split() if t not in ENGLISH_STOP_WORDS]
+# NOTE: imported 'preprocess' from text_processing.py so the code below can be deleted.
+# def preprocess(text: str) -> list[str]:
+#     """Lowercase and split text into tokens, removing English stop words."""
+#     return [t for t in text.lower().split() if t not in ENGLISH_STOP_WORDS]
 
 
 def compute_k(k1: float, b: float, dl: float, avdl: float) -> float:
@@ -138,9 +138,10 @@ def run_console_search(ranker: SlideBM25Ranker, page_size: int = 5) -> None:
             print(f"\nQuery: '{query}' | Page {pageData['page']} of {pageData['total_pages']} ({pageData['total_results']} total result(s))")
             for idx, item in enumerate(pageData["results"], start=(page - 1) * page_size + 1):
                 doc = item.get("document", {})
-                print(f"{idx}. {doc.get("facultyName", "Unknown")} (score: {item['score']:.4f})")
-                print(f"   URL: {doc.get("url", "")}")
-                print(f"   Snippet: {make_snippet(doc.get("content", ""), query)}")
+                print(
+                    f"{idx}. {doc.get('facultyName', 'Unknown')} (score: {item['score']:.4f})")
+                print(f"   URL: {doc.get('url', '')}")
+                print(f"   Snippet: {make_snippet(doc.get('content', ''), query)}")
 
             if not pageData["has_next"]: break
             if input("Press Enter for next page, or 'n' for a new query: ").strip().lower() == "n": break

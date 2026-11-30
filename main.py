@@ -1,8 +1,13 @@
+from pymongo import MongoClient
+
 from web_scraper import WebScraper
 from text_processing import transform
 from inverted_index import build_inverted_index
 from save_to_mongo import save_to_mongo
-# from bm25_ranker import SlideBM25Ranker, run_console_search
+from bm25_ranker import (
+    SlideBM25Ranker, 
+    run_console_search,
+)
 
 
 def main():
@@ -104,9 +109,23 @@ def main():
     # ---------------------------------------------------------
 
     # Run BM25 ranking once 'documents' and 'inverted_index' are populated
-    # client = MongoClient("mongodb://localhost:27017/")
-    # db = client["CS4250WebScraper"]
-    # run_console_search(SlideBM25Ranker(documents_collection=db["documents"], index_collection=db["inverted_index"]), page_size=5)
+    client = MongoClient("mongodb://localhost:27017/")
+    db = client["CS4250WebScraper"]
+
+    # Give BM25 access to both collections
+    ranker = SlideBM25Ranker(
+        documents_collection=db["documents"],
+        index_collection=db["inverted_index"]
+    )
+
+    # Start terminal search
+    run_console_search(
+        ranker, 
+        page_size=5
+    )
+
+    # Close connection after user exists search
+    client.close()
 
 if __name__ == "__main__":
     main()
